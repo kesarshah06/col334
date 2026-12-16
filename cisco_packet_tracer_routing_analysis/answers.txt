@@ -1,0 +1,18 @@
+entry_number_1 = 2024CS10132
+entry_number_2 = 2024CS50987
+pt_version = 9.0.1
+A_tracert_PCA_PCD = 192.168.1.1,10.0.12.2,10.0.24.2,192.168.4.10
+A_R1_LAND_nexthop = 10.0.12.2
+B_R1_LAND_hops = 2
+B_R1_LAND_nexthops = 10.0.12.2,10.0.13.2
+C_planA_path = R1-R2-R4
+C_planA_metric = 3
+C_planB_path = R1-R3-R4
+C_planB_metric = 11
+D_ospf_ping_ok = yes
+D_ospf_path = R1-R2-R3-R4
+D_ospf_metric = 8
+D_rip_ping_ok = yes
+D_rip_hops = 2
+D_rip_nexthops = 10.0.13.2
+

@@ -1,0 +1,656 @@
+\documentclass[12pt]{article}
+
+\usepackage[a4paper,margin=0.75in]{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tabularx}
+\usepackage{tcolorbox}
+\usepackage{pdflscape}
+
+% ---------------- Graphics Path ----------------
+\graphicspath{{./}{screenshots/}{screenshots/partA/}{screenshots/partC_A/}{screenshots/partC_B/}{screenshots/partD_ospf/}{screenshots/partD_rip/}{screenshots/Evidences/}}
+
+% ---------------- Formatting ----------------
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\small\bfseries}{\thesubsubsection}{1em}{}
+
+\titlespacing*{\section}{0pt}{2.2ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.8ex}{0.9ex}
+\titlespacing*{\subsubsection}{0pt}{1.4ex}{0.7ex}
+
+\setlist[itemize]{noitemsep,topsep=3pt}
+\onehalfspacing
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue
+}
+
+% --- lstlisting Configuration ---
+\lstset{
+    language=bash,
+    basicstyle=\ttfamily\small,
+    frame=single,
+    breaklines=true,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{orange},
+    showstringspaces=false,
+    aboveskip=1.2em,
+    belowskip=1.2em
+}
+
+\begin{document}
+
+% ==================================================
+% TITLE PAGE
+% ==================================================
+\begin{titlepage}
+\centering
+
+\vspace*{0.5cm}
+\includegraphics[width=0.55\textwidth]{logo.png}\\[1cm]
+
+{\Huge \textbf{Assignment 4}}\\[0.5cm]
+
+
+{\Large Course: COL334 (Computer Networks)}\\[1.5cm]
+
+\vfill
+
+\textbf{Submitted By}\\[0.3cm]
+\textbf{Kesar Deval Shah} : 2024CS10132\\[0.2cm]
+\textbf{Preksha Rathal} : 2024CS50987\\[1.2cm]
+
+
+\textbf{Instructor}\\
+Prof. Piyush Kumar Sharma\\[0.5cm]
+Department of Computer Science and Engineering\\
+Indian Institute of Technology Delhi\\[1.2cm]
+
+\textbf{Simulation Environment}\\
+Cisco Packet Tracer Version: \textbf{9.0.1} (macOS)
+
+\vfill
+
+
+\end{titlepage}
+
+% ==================================================
+\tableofcontents
+\newpage
+
+% ==============================================================================
+% SECTION E1: PART A - STATIC ROUTING
+% ==============================================================================
+\section{Part A: Static Routing}
+\label{sec:e1}
+
+\subsection{Static Route Configuration and Topology}
+
+The network topology consists of four Cisco 2911 routers ($R1$--$R4$) in a diamond structure connecting four local area networks (LAN A--LAN D). Each PC client is connected directly to its respective router via FastEthernet interfaces.
+
+Static routes were configured on each router according to requirements S1--S4 using the next-hop address format:
+\begin{center}
+{ip route NETWORK MASK NEXT-HOP}
+\end{center}
+Each router contains exactly three static routes to all non-directly connected LAN subnets. For destinations without a directly connected router neighbor ($R1 \to \text{LAN D}$ and $R4 \to \text{LAN A}$), the next-hop router was configured as $R2$ (10.0.12.2 and 10.0.24.1, respectively).
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.15}
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabularx}{\textwidth}{@{} l l l l X @{}}
+        \toprule
+        \textbf{Router} & \textbf{Destination Subnet} & \textbf{Subnet Mask} & \textbf{Next-Hop IP} & \textbf{Via Router} \\
+        \midrule
+        $R1$ & 192.168.2.0 & 255.255.255.0 & 10.0.12.2 & $R2$ (Direct neighbor) \\
+        $R1$ & 192.168.3.0 & 255.255.255.0 & 10.0.13.2 & $R3$ (Direct neighbor) \\
+        $R1$ & 192.168.4.0 & 255.255.255.0 & 10.0.12.2 & $R2$ (Designated via S4) \\
+        \midrule
+        $R2$ & 192.168.1.0 & 255.255.255.0 & 10.0.12.1 & $R1$ (Direct neighbor) \\
+        $R2$ & 192.168.3.0 & 255.255.255.0 & 10.0.23.2 & $R3$ (Serial neighbor) \\
+        $R2$ & 192.168.4.0 & 255.255.255.0 & 10.0.24.2 & $R4$ (Direct neighbor) \\
+        \midrule
+        $R3$ & 192.168.1.0 & 255.255.255.0 & 10.0.13.1 & $R1$ (Direct neighbor) \\
+        $R3$ & 192.168.2.0 & 255.255.255.0 & 10.0.23.1 & $R2$ (Serial neighbor) \\
+        $R3$ & 192.168.4.0 & 255.255.255.0 & 10.0.34.2 & $R4$ (Direct neighbor) \\
+        \midrule
+        $R4$ & 192.168.1.0 & 255.255.255.0 & 10.0.24.1 & $R2$ (Designated via S4) \\
+        $R4$ & 192.168.2.0 & 255.255.255.0 & 10.0.24.1 & $R2$ (Direct neighbor) \\
+        $R4$ & 192.168.3.0 & 255.255.255.0 & 10.0.34.1 & $R3$ (Direct neighbor) \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Static routing table configuration across all four routers.}
+    \label{tab:static_routes}
+\end{table}
+
+\subsection{Answers to Questions}
+
+\paragraph{Q1. Traceroute from PC\_A to PC\_D:}
+
+Running {tracert 192.168.4.10} on PC\_A produces the following
+sequence of IP addresses:
+
+\begin{center}
+{192.168.1.1} $\rightarrow$
+{10.0.12.2} $\rightarrow$
+{10.0.24.2} $\rightarrow$
+{192.168.4.10}
+\end{center}
+
+The packets follow the path:
+\[
+\text{PC\_A} \rightarrow R1 \rightarrow R2 \rightarrow R4
+\rightarrow \text{PC\_D}
+\]
+
+\paragraph{Q2. Next hop used by R1:}
+
+For the destination network {192.168.4.0/24} (LAN D),
+R1 forwards packets to the next-hop address
+\textbf{{10.0.12.2}}, corresponding to the
+GigabitEthernet0/1 interface of R2.
+
+\subsection{Experimental Verification and Evidence}
+
+Full reachability across all LANs was verified by executing ICMP pings from PC\_A to PC\_B, PC\_C, and PC\_D. Traceroute was executed from PC\_A to PC\_D to observe the forwarding path, and $R1$'s routing table was captured to verify static entries.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{screenshots/partA/PCA_ping.png}
+    \caption{Successful ICMP ping reachability from PC\_A to PC\_B (192.168.2.10), PC\_C (192.168.3.10), and PC\_D (192.168.4.10).}
+    \label{fig:e1_ping}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{screenshots/partA/PCA_tracert.png}
+    \caption{Traceroute from PC\_A to PC\_D (192.168.4.10) confirming the forwarding sequence.}
+    \label{fig:e1_tracert}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{screenshots/partA/R1_ip.png}
+    \caption{Router $R1$ IP routing table showing static routes, highlighting the route to LAN D: {S 192.168.4.0/24 [1/0] via 10.0.12.2}.}
+    \label{fig:e1_r1_ip}
+\end{figure}
+
+
+
+\newpage
+
+% ==============================================================================
+% SECTION E2: PART B - RIPV2
+% ==============================================================================
+\section{Part B: RIPv2 Dynamic Routing}
+\label{sec:e2}
+
+\subsection{Configuration and Convergence}
+
+Starting from an unmodified copy of {base.pkt}, RIP version 2 was activated across all four routers without static routes. The protocol was configured with classless subnet support using {no auto-summary}. Each router advertised its directly connected networks using the classful network statements:
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
+    \item \textbf{R1:} \texttt{network 192.168.1.0} and \texttt{network 10.0.0.0}
+    \item \textbf{R2:} \texttt{network 192.168.2.0} and \texttt{network 10.0.0.0}
+    \item \textbf{R3:} \texttt{network 192.168.3.0} and \texttt{network 10.0.0.0}
+    \item \textbf{R4:} \texttt{network 192.168.4.0} and \texttt{network 10.0.0.0}
+\end{itemize}
+
+After network convergence, distance-vector updates propagated across the topology. Router $R1$ learned routes to all remote LANs dynamically.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{screenshots/Evidences/E2.png}
+    \caption{Router $R1$ IP routing table under RIPv2 showing learned dynamic routes and Equal-Cost Multi-Path (ECMP) for LAN D.}
+    \label{fig:e2_rip_table}
+\end{figure}
+
+\subsection{Answers to Questions}
+
+\paragraph{Q3. Routes to LAN D in R1's routing table:}
+
+R1 has two equal-cost routes to the destination network
+{192.168.4.0/24}, both with a metric of 2 hops.
+The routing table entries are:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{c c c}
+\hline
+\textbf{Destination} & \textbf{Next Hop} & \textbf{Metric} \\
+\hline
+192.168.4.0/24 & 10.0.12.2 (R2) & 2 \\
+192.168.4.0/24 & 10.0.13.2 (R3) & 2 \\
+\hline
+\end{tabular}
+\caption{RIPv2 routes to LAN D in R1's routing table.}
+\label{tab:q3_rip_land}
+\end{table}
+
+The routing table represents both paths because RIPv2 supports
+Equal-Cost Multi-Path (ECMP) routing. Thus, traffic can be forwarded
+through either the northern path ($R1 \to R2 \to R4$) or the
+southern path ($R1 \to R3 \to R4$).
+
+\paragraph{Q4. How R1 learns the route dynamically:}
+
+R4 is directly connected to LAN D ({192.168.4.0/24})
+and advertises this network to its neighbouring routers, R2 and R3,
+through RIPv2 updates. These updates are sent periodically using
+the multicast address {224.0.0.9}.
+
+R2 and R3 increment the advertised metric and propagate the route
+to R1 with a metric of 2. Since both routes have the same metric,
+R1 installs both next hops in its routing table, without requiring
+any manually configured static route.
+
+\newpage
+
+% ==============================================================================
+% SECTION E3: PART C - OSPF LINK COSTS
+% ==============================================================================
+\section{Part C: OSPF and Link Costs (Plan A vs. Plan B)}
+\label{sec:e3}
+
+\subsection{OSPF Architecture and Cost Engineering}
+
+OSPF process 1 was initialized within Area 0 on all four routers from a clean {base.pkt}. All directly connected networks were advertised using exact network addresses and wildcard masks (0.0.0.255 for /24 and 0.0.0.3 for /30). Link costs were statically configured using the interface command {ip ospf cost <cost>}.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{0.95\textwidth}{@{} l l c c @{}}
+        \toprule
+        \textbf{Link} & \textbf{Configured Interfaces} & \textbf{Plan A Cost} & \textbf{Plan B Cost} \\
+        \midrule
+        $R1$--$R2$ & $R1$ GigabitEthernet0/1, $R2$ GigabitEthernet0/1 & 1 & 10 \\
+        $R2$--$R4$ & $R2$ GigabitEthernet0/2, $R4$ GigabitEthernet0/1 & 1 & 10 \\
+        $R1$--$R3$ & $R1$ GigabitEthernet0/2, $R3$ GigabitEthernet0/1 & 5 & 5 \\
+        $R3$--$R4$ & $R3$ GigabitEthernet0/2, $R4$ GigabitEthernet0/2 & 5 & 5 \\
+        $R2$--$R3$ & $R2$ Serial0/0/0, $R3$ Serial0/0/0 & 1 & 1 \\
+        LANs & All router GigabitEthernet0/0 LAN interfaces & Default (1) & Default (1) \\
+        \bottomrule
+    \end{tabularx}
+    \caption{OSPF interface cost matrix under Plan A and Plan B.}
+    \label{tab:ospf_costs}
+\end{table}
+
+\subsection{Plan A Experimental Observations}
+
+Under Plan A, the lower link costs along the northern path ($R1$--$R2$ and $R2$--$R4$) cause OSPF's Shortest Path First (SPF) algorithm to prefer path $R1$--$R2$--$R4$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{screenshots/partC_A/PCA_tracert.png}
+    \caption{Plan A: Traceroute from PC\_A to PC\_D showing traversal through $R2$ and $R4$.}
+    \label{fig:e3_planA_tracert}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{screenshots/partC_A/R1_ip.png}
+    \caption{Plan A: Router $R1$ IP routing table showing route {O 192.168.4.0/24 [110/3] via 10.0.12.2}.}
+    \label{fig:e3_planA_r1_ip}
+\end{figure}
+
+\subsection{Plan B Experimental Observations}
+
+Under Plan B, the costs on $R1$--$R2$ and $R2$--$R4$ were raised to 10 on both ends. This makes path $R1$--$R2$--$R4$ significantly more expensive ($10 + 10 + 1 = 21$). SPF immediately rerouted traffic to path $R1$--$R3$--$R4$ ($5 + 5 + 1 = 11$).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{screenshots/partC_B/PCA_trcert.png}
+    \caption{Plan B: Traceroute from PC\_A to PC\_D showing dynamic rerouting through $R3$ and $R4$.}
+    \label{fig:e3_planB_tracert}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{screenshots/partC_B/R1_ip.png}
+    \caption{Plan B: Router $R1$ IP routing table showing route {O 192.168.4.0/24 [110/11] via 10.0.13.2}.}
+    \label{fig:e3_planB_r1_ip}
+\end{figure}
+
+\subsection{Answers to Questions}
+
+\paragraph{Q5. Selected path under Plan A}
+
+Under Plan A, R1 selects the path
+\[
+R1 \rightarrow R2 \rightarrow R4
+\]
+to reach LAN D. The corresponding OSPF metric in R1's routing
+table is \textbf{3}.
+
+\paragraph{Q6. Calculation of the path metric}
+
+The OSPF path metric is obtained by adding the outgoing interface
+costs along the selected path:
+
+\begin{align*}
+\text{R1 (Gi0/1)} &= 1 \\
+\text{R2 (Gi0/2)} &= 1 \\
+\text{R4 (Gi0/0)} &= 1
+\end{align*}
+
+Therefore, the total path metric is
+\[
+\boxed{1 + 1 + 1 = 3}
+\]
+
+\paragraph{Q7. Comparison with the alternative path}
+
+The alternative path, $R1 \rightarrow R3 \rightarrow R4$,
+has a higher cumulative OSPF cost:
+
+\[
+\text{Cost} = 5 + 5 + 1 = 11
+\]
+
+Since OSPF selects the path with the lowest cumulative cost,
+R1 prefers the path through R2, as $3 < 11$.
+
+\paragraph{Q8. Selected path under Plan B}
+
+Under Plan B, the costs of the links $R1$--$R2$ and $R2$--$R4$
+are increased to 10. The resulting path costs are:
+
+\begin{center}
+\begin{tabular}{c c}
+\hline
+\textbf{Path} & \textbf{Total OSPF Cost} \\
+\hline
+$R1 \rightarrow R2 \rightarrow R4$ & $10 + 10 + 1 = 21$ \\
+$R1 \rightarrow R3 \rightarrow R4$ & $5 + 5 + 1 = 11$ \\
+\hline
+\end{tabular}
+\end{center}
+
+Since the path through R3 now has the lower cost, R1 selects
+\[
+R1 \rightarrow R3 \rightarrow R4
+\]
+
+The metric recorded in R1's routing table is \textbf{11},
+with next hop {10.0.13.2}.
+
+\newpage
+
+% ==============================================================================
+% SECTION E4: PART D - LINK FAILURE DYNAMICS
+% ==============================================================================
+\section{Part D: Link Failure Reactions (OSPF vs. RIPv2)}
+\label{sec:e4}
+
+\subsection{OSPF Failure and Restoration Analysis}
+
+The $R2$--$R4$ link was administratively shut down ({shutdown} on $R2$ GigabitEthernet0/2) starting from {partC\_ospf\_planA.pkt}.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \textbf{PC\_A Ping Before Failure (Link Up)}\\[3pt]
+        \includegraphics[width=\textwidth]{screenshots/partC_A/PCA_ping_before_failure.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \textbf{PC\_A Ping during Failure}\\[3pt]
+        \includegraphics[width=\textwidth]{screenshots/partD_ospf/PCA_ping.png}
+    \end{minipage}
+    \vspace{8pt}
+    
+    \begin{minipage}[t]{0.65\textwidth}
+        \centering
+        \textbf{PC\_A Traceroute during Failure}\\[3pt]
+        \includegraphics[width=\textwidth]{screenshots/partD_ospf/PCA_tracert.png}
+    \end{minipage}
+    \caption{OSPF reachability before and during link failure: baseline ping succeeds; failover ping succeeds and traceroute reveals rerouting through the serial link ($R1 \to R2 \to R3 \to R4$).}
+    \label{fig:e4_ospf_pc}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \textbf{R1 Routing Table (Link Down)}\\[3pt]
+        \includegraphics[width=\textwidth]{screenshots/partD_ospf/R1_ip_link_failure.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \textbf{R1 Routing Table (Link Restored)}\\[3pt]
+        \includegraphics[width=\textwidth]{screenshots/partD_ospf/R1_ip.png}
+    \end{minipage}
+    \caption{R1 routing table under OSPF: metric increases to 8 during failure, then immediately reverts to metric 3 upon restoration.}
+    \label{fig:e4_ospf_r1}
+\end{figure}
+
+\subsection{RIPv2 Failure Analysis}
+
+Starting from {partB\_rip.pkt}, the same link was shut down. Due to RIP's 180-second hold-down timer, the network was advanced by over 4 minutes in simulated time.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \textbf{PC\_A Ping Before Failure (Link Up)}\\[3pt]
+        \includegraphics[width=\textwidth]{screenshots/partD_rip/PCA_ping_before_failure.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \textbf{PC\_A Ping after Hold-Down}\\[3pt]
+        \includegraphics[width=\textwidth]{screenshots/partD_rip/PCA_ping.png}
+    \end{minipage}
+    \caption{RIPv2 reachability: baseline ping before failure (left) and restored ping after hold-down convergence (right).}
+    \label{fig:e4_rip_pings}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{screenshots/partD_rip/R1_ip.png}
+    \caption{Router R1 routing table under RIPv2 after hold-down convergence: route to LAN D retained exclusively via 10.0.13.2.}
+    \label{fig:e4_rip_r1}
+\end{figure}
+
+\subsection{Answers to Questions}
+
+\paragraph{Q9. Connectivity and route selection after link failure}
+
+PC\_A can still reach PC\_D after the link failure, as confirmed
+by successful ping responses (75\%--100\% reply rate).
+
+R1 uses the alternate path:
+\[
+R1 \rightarrow R2 \rightarrow R3 \rightarrow R4
+\]
+
+The total OSPF metric for this path is:
+
+\[
+1 + 1 + 5 + 1 = \boxed{8}
+\]
+
+This path is preferred over the alternative
+$R1 \rightarrow R3 \rightarrow R4$, which has a cost of
+$5 + 5 + 1 = 11$.
+
+\paragraph{Q10. Routing table changes after failure and restoration}
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{After failure:} R2 detects the link failure and
+    floods updated Link State Advertisements (LSAs). R1 then
+    recalculates its shortest paths and updates the metric for
+    {192.168.4.0/24} from 3 to 8, routing through R2
+    and the serial link to R3.
+
+    \item \textbf{After restoration:} Once the link is restored
+    using {no shutdown}, the OSPF adjacency between R2
+    and R4 is re-established. Updated LSAs are propagated,
+    allowing R1 to recalculate its routes and restore the
+    original path with metric 3 via {10.0.12.2}.
+\end{itemize}
+
+\paragraph{Q11. RIPv2 connectivity and route selection after failure}
+
+Connectivity between PC\_A and PC\_D is restored through the
+alternate route. R1's routing table contains a route to
+{192.168.4.0/24} with:
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Hop count:} 2
+    \item \textbf{Next hop:} {10.0.13.2} (Router R3)
+\end{itemize}
+
+\paragraph{Q12. Comparison of RIPv2 and OSPF}
+
+
+
+\begin{center}
+\begin{tabular}{p{2.8cm} p{5.1cm} p{5.1cm}}
+\hline
+\textbf{Aspect} & \textbf{OSPF} & \textbf{RIPv2} \\
+\hline
+Convergence &
+Converges quickly through event-driven LSA flooding and SPF recalculation. &
+Convergence is slower due to periodic routing updates and failure detection timers. \\[0.4em]
+
+Path selection &
+Uses cumulative interface costs and selects the path with the lowest total cost. &
+Uses hop count as its metric, without considering link speed or interface cost. \\[0.4em]
+
+Selected path &
+$R1 \to R2 \to R3 \to R4$ (cost 8). &
+$R1 \to R3 \to R4$ (2 hops). \\
+\hline
+\end{tabular}
+\end{center}
+
+In this experiment, OSPF selected the path through four routers
+($R1 \to R2 \to R3 \to R4$)
+because its cumulative cost (8) was lower than that of the
+alternative path through $R1 \to R3 \to R4$
+(cost 11). RIPv2 instead selected the latter path based on
+its hop-count metric, requiring an observed convergence delay
+of over four simulated minutes due to its 180-second hold-down timer.
+
+\newpage
+
+% ==============================================================================
+% SECTION E5: PART E - PROTOCOL COMPARISON TABLE
+% ==============================================================================
+\section{Part E: Comparison of Routing Approaches}
+\label{sec:e5}
+
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabularx}{\textwidth}{@{} p{3.2cm} X X X @{}}
+        \toprule
+        \textbf{Property} & \textbf{Static Routing} & \textbf{RIPv2} & \textbf{OSPF} \\
+        \midrule
+        \textbf{How are routes obtained?} &
+        Manually entered by the network administrator on every individual router. &
+        Exchanged dynamically via distance-vector periodic multicast updates (Bellman-Ford algorithm). &
+        Calculated dynamically using Dijkstra's Shortest Path First (SPF) algorithm from flooded LSAs. \\
+        \midrule
+        \textbf{Adapts automatically to a failed link?} &
+        \textbf{No.} Routes remain statically in the routing table; traffic is dropped until manual reconfiguration. &
+        \textbf{Yes}, but slow convergence (must wait for update timeout and the 180-second hold-down timer). &
+        \textbf{Yes}, rapidly (event-triggered LSAs cause sub-second SPF recalculation). \\
+        \midrule
+        \textbf{What determines the preferred path?} &
+        Manually configured next hops and administrative distance when competing routes exist. &
+        Hop count (lowest number of intermediate routers, capped at 15 hops). &
+        Lowest cumulative link cost based on interface bandwidth ($10^8/\text{BW}$). \\
+        \midrule
+        \textbf{What must an administrator configure?} &
+        Every individual remote destination subnet, subnet mask, and next-hop IP address on each router. &
+        RIP routing process, version 2, disable auto-summary, and advertise directly connected networks. &
+        OSPF process ID, backbone area 0, network statements with wildcard masks, and link costs ({ip ospf cost}). \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Comparison of static routing, RIPv2 and OSPF.}
+    \label{tab:comparison_matrix}
+\end{table}
+
+\newpage
+
+% ==============================================================================
+% SECTION E6: PART F - REFLECTION QUESTIONS
+% ==============================================================================
+\section{Part F: Reflection Questions}
+\label{sec:e6}
+
+\subsection*{Q13: Path Selection under Asymmetric Link Speeds}
+\textit{Question: Two possible routes exist: one has two slow links and another has three fast links. Which route would RIP prefer? Which might OSPF prefer? Explain what each protocol uses to choose a path.}
+
+\paragraph{Answer:}
+
+RIP would prefer the route with two slow links because its
+routing metric is based solely on hop count. Since two hops
+are fewer than three, RIP selects this route regardless of
+the available bandwidth, latency, or link capacity.
+
+OSPF, on the other hand, would prefer the route with three
+fast links. It uses Dijkstra's algorithm to determine the
+shortest path based on cumulative interface costs. The cost
+of an interface is inversely proportional to its bandwidth:
+
+\[
+\text{OSPF Cost} =
+\frac{\text{Reference Bandwidth}}{\text{Interface Bandwidth}}
+\]
+
+Consequently, fast links generally have lower costs than
+slow links. If the cumulative cost of the three-link path
+is lower, OSPF selects it despite having more hops.
+
+\vspace{1.5em}
+
+\subsection*{Q14: Administrative Challenges of Large-Scale Static Networks}
+\textit{Question: What difficulties might arise if an administrator had to configure every route manually in a network with hundreds of routers?}
+
+\paragraph{Answer:}
+
+Configuring static routes manually across hundreds of routers
+introduces several operational challenges:
+
+\begin{enumerate}[leftmargin=1.5em, itemsep=0.4em]
+    \item \textbf{Scalability:} A large network requires numerous
+    static route entries. Configuring and maintaining these entries
+    across hundreds of routers becomes increasingly difficult.
+
+    \item \textbf{Human Error:} Incorrect next-hop addresses or
+    subnet masks can lead to routing failures, packet loss, or
+    routing loops.
+
+    \item \textbf{Lack of Fault Tolerance:} Static routes do not
+    automatically adapt to link or router failures. Manual
+    intervention is required to restore connectivity through
+    an alternative path.
+
+    \item \textbf{Maintenance Overhead:} Any change in network
+    topology, such as adding a router or subnet, may require
+    updating static routes on multiple routers.
+\end{enumerate}
+
+\end{document}
